@@ -1,0 +1,1375 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Untuk Winda</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Montserrat:wght@300;400;500;600&display=swap"
+        rel="stylesheet">
+    <style>
+        .puzzle-solved {
+            border: none !important;
+            border-radius: 0 !important;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --black: #F7EFDD;
+            --charcoal: #EAD9AE;
+            --panel: #FFFBF2;
+            --gold: #B3924B;
+            --gold-light: #614E29;
+            --gold-dim: #8A7043;
+            --cream: #2E2719;
+            --muted: #7A6E58;
+            --hair: rgba(179, 146, 75, 0.28);
+        }
+
+        body {
+            background: var(--black);
+            min-height: 100vh;
+            font-family: 'Montserrat', sans-serif;
+            color: var(--cream);
+            overflow-x: hidden;
+        }
+
+        .page {
+            display: none;
+            padding: 48px 28px;
+            min-height: 100vh;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.6s ease;
+            position: relative;
+            z-index: 1;
+        }
+
+        .page.active {
+            display: flex;
+        }
+
+        .page.visible {
+            opacity: 1;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: radial-gradient(circle, rgba(179, 146, 75, 0.07) 1px, transparent 1px);
+            background-size: 32px 32px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(ellipse at 50% 0%, rgba(179, 146, 75, 0.1), transparent 60%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* SPARKLE PARTICLES */
+        .spark-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .spark {
+            position: absolute;
+            top: -20px;
+            color: var(--gold);
+            animation: sparkFall linear infinite;
+            opacity: 0;
+            font-size: 10px;
+        }
+
+        @keyframes sparkFall {
+            0% {
+                transform: translateY(-20px) translateX(0);
+                opacity: 0;
+            }
+
+            10% {
+                opacity: 0.8;
+            }
+
+            90% {
+                opacity: 0.4;
+            }
+
+            100% {
+                transform: translateY(105vh) translateX(15px);
+                opacity: 0;
+            }
+        }
+
+        /* CLICK EFFECT */
+        .click-ring {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            border: 1px solid var(--gold);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 99999;
+            transform: translate(-50%, -50%);
+            animation: ringPop 0.7s ease-out forwards;
+        }
+
+        @keyframes ringPop {
+            0% {
+                width: 6px;
+                height: 6px;
+                opacity: 1;
+            }
+
+            100% {
+                width: 50px;
+                height: 50px;
+                opacity: 0;
+            }
+        }
+
+        .eyebrow {
+            font-size: 11px;
+            letter-spacing: 4px;
+            color: var(--gold);
+            text-transform: uppercase;
+            font-weight: 500;
+            text-align: center;
+        }
+
+        .hairline {
+            width: 44px;
+            height: 1px;
+            background: var(--gold-dim);
+            margin: 14px auto;
+        }
+
+        /* PAGE 1 - PASSWORD */
+        .crest {
+            width: 64px;
+            height: 64px;
+            border: 1px solid var(--gold);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 22px;
+            position: relative;
+        }
+
+        .crest::before {
+            content: '';
+            position: absolute;
+            inset: 6px;
+            border: 1px solid var(--gold-dim);
+            border-radius: 50%;
+        }
+
+        .crest-mark {
+            font-size: 20px;
+            color: var(--gold);
+        }
+
+        .page1-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-weight: 500;
+            font-size: 30px;
+            color: var(--cream);
+            text-align: center;
+            letter-spacing: 1px;
+        }
+
+        .page1-sub {
+            font-size: 10px;
+            color: var(--muted);
+            letter-spacing: 3px;
+            text-align: center;
+            text-transform: uppercase;
+            margin-top: 6px;
+        }
+
+        .countdown-box {
+            margin: 22px 0 30px;
+            padding: 14px 26px;
+            border: 1px solid var(--hair);
+            color: var(--gold-light);
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 17px;
+            letter-spacing: 1px;
+            text-align: center;
+        }
+
+        .pw-input-wrap {
+            position: relative;
+            width: 100%;
+            max-width: 300px;
+            margin-bottom: 18px;
+        }
+
+        .pw-input {
+            width: 100%;
+            padding: 14px 44px 14px 0;
+            background: transparent;
+            border: none;
+            border-bottom: 1px solid var(--gold-dim);
+            color: var(--cream);
+            font-size: 17px;
+            letter-spacing: 5px;
+            outline: none;
+            font-family: 'Montserrat', sans-serif;
+            transition: border-color 0.3s;
+            text-align: center;
+        }
+
+        .pw-input:focus {
+            border-color: var(--gold);
+        }
+
+        .eye-btn {
+            position: absolute;
+            right: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--gold-dim);
+            font-size: 16px;
+        }
+
+        .pw-error {
+            font-size: 12px;
+            color: #B87A6E;
+            text-align: center;
+            min-height: 18px;
+            letter-spacing: 1px;
+            margin-bottom: 6px;
+        }
+
+        .btn-gold {
+            background: transparent;
+            border: 1px solid var(--gold);
+            color: var(--gold-light);
+            padding: 12px 42px;
+            font-size: 11px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            cursor: pointer;
+            font-family: 'Montserrat', sans-serif;
+            transition: all 0.3s;
+        }
+
+        .btn-gold:hover {
+            background: var(--gold);
+            color: var(--black);
+        }
+
+        .fade-in-btn {
+            opacity: 0;
+            animation: fadeInUp 0.8s ease forwards;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* PAGE 2 - WELCOME */
+        .welcome-name {
+            font-family: 'Cormorant Garamond', serif;
+            font-weight: 500;
+            font-size: 34px;
+            color: var(--cream);
+            text-align: center;
+            letter-spacing: 1px;
+        }
+
+        .welcome-italic {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: 26px;
+            color: var(--gold);
+            text-align: center;
+            margin-top: 2px;
+        }
+
+        .welcome-date {
+            font-size: 11px;
+            color: var(--muted);
+            letter-spacing: 3px;
+            text-align: center;
+            margin-top: 10px;
+            text-transform: uppercase;
+        }
+
+        .welcome-msg {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: 15px;
+            color: var(--muted);
+            text-align: center;
+            margin: 16px 0 8px;
+            line-height: 1.8;
+            max-width: 320px;
+        }
+
+        /* SHARED */
+        .section-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-weight: 500;
+            font-size: 24px;
+            color: var(--cream);
+            text-align: center;
+            letter-spacing: 1px;
+            margin-bottom: 24px;
+        }
+
+        /* PAGE FOTO - 2 BOX PUZZLE */
+        .puzzle-layout-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .puzzle-box-label {
+            font-size: 11px;
+            letter-spacing: 2px;
+            color: var(--gold);
+            text-transform: uppercase;
+            margin-bottom: 6px;
+            text-align: center;
+        }
+
+        .puzzle-container-box {
+            width: 280px;
+            height: 280px;
+            background: var(--panel);
+            border: 1px dashed var(--gold-dim);
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            gap: 2px;
+            padding: 2px;
+        }
+
+        #puzzleSource {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-content: flex-start;
+            align-items: flex-start;
+            gap: 2px;
+            width: 280px;
+            height: 280px;
+            background: var(--panel);
+            border: 1px solid #B3924B;
+            padding: 2px;
+            overflow-y: auto;
+        }
+
+        .puzzle-slot {
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.03);
+            position: relative;
+        }
+
+        .puzzle-piece {
+            width: 93px;
+            /* 280px / 3 = 93.33px, kita bulatkan ke 93px */
+            height: 93px;
+            cursor: grab;
+            border: none;
+            user-select: none;
+            background-image: url('winn.png');
+            background-size: 279px 279px;
+            /* Harus kelipatan 93px */
+        }
+
+        #puzzleBoard {
+            display: grid;
+            grid-template-columns: repeat(3, 93px);
+            grid-template-rows: repeat(3, 93px);
+            gap: 0px;
+            border: 1px solid #B3924B;
+            padding: 0;
+        }
+
+        /* PLAYER */
+        .player-container {
+            background: var(--panel);
+            border: 1px solid var(--hair);
+            padding: 28px 26px;
+            width: 100%;
+            max-width: 360px;
+        }
+
+        .track-info {
+            text-align: center;
+            margin-bottom: 18px;
+        }
+
+        .track-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 19px;
+            color: var(--cream);
+            letter-spacing: 0.5px;
+        }
+
+        .track-artist {
+            font-size: 11px;
+            color: var(--muted);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-top: 3px;
+        }
+
+        .progress-wrap {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 22px;
+        }
+
+        .time-stamp {
+            font-size: 10px;
+            color: var(--muted);
+            width: 32px;
+            letter-spacing: 0.5px;
+        }
+
+        .progress-bar-container {
+            flex: 1;
+            height: 2px;
+            background: var(--hair);
+            position: relative;
+            cursor: pointer;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: var(--gold);
+            position: relative;
+            transition: width 0.1s linear;
+        }
+
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            right: -3px;
+            top: -3px;
+            width: 8px;
+            height: 8px;
+            background: var(--gold);
+            border-radius: 50%;
+        }
+
+        .controls-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 6px;
+        }
+
+        .ctrl-btn {
+            background: none;
+            border: none;
+            color: var(--gold-dim);
+            font-size: 18px;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .ctrl-btn:hover {
+            color: var(--gold-light);
+        }
+
+        .play-pause-toggle {
+            font-size: 36px;
+            color: var(--gold);
+        }
+
+        .ctrl-btn.btn-active {
+            color: var(--gold-light);
+        }
+
+        /* LETTER */
+        .letter-body {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 15px;
+            color: var(--cream);
+            line-height: 2;
+            text-align: justify;
+        }
+
+        /* QUIZ */
+        .quiz-container {
+            background: var(--panel);
+            border: 1px solid var(--hair);
+            padding: 28px 24px;
+            width: 100%;
+            max-width: 360px;
+            text-align: center;
+        }
+
+        .quiz-progress {
+            font-size: 10px;
+            color: var(--muted);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        .quiz-question {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 19px;
+            color: var(--cream);
+            margin-bottom: 22px;
+            line-height: 1.5;
+        }
+
+        .quiz-options {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .quiz-opt-btn {
+            background: transparent;
+            border: 1px solid var(--hair);
+            color: var(--cream);
+            padding: 12px 16px;
+            font-size: 13px;
+            text-align: left;
+            cursor: pointer;
+            font-family: 'Montserrat', sans-serif;
+            transition: all 0.25s;
+        }
+
+        .quiz-opt-btn:hover {
+            border-color: var(--gold);
+            color: var(--gold-light);
+        }
+
+        @keyframes shake {
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            20%,
+            60% {
+                transform: translateX(-6px);
+            }
+
+            40%,
+            80% {
+                transform: translateX(6px);
+            }
+        }
+
+        .shake-element {
+            animation: shake 0.4s ease-in-out;
+        }
+
+        .gift-message {
+            display: none;
+            text-align: center;
+            max-width: 400px;
+            font-family: 'Cormorant Garamond', serif;
+            color: var(--gold-light);
+            line-height: 1.8;
+            margin-top: 20px;
+            font-style: italic;
+        }
+
+        /* CLOSING */
+        .closing-wrap {
+            text-align: center;
+            max-width: 360px;
+        }
+
+        .flower-burst {
+            font-size: 34px;
+            margin-bottom: 18px;
+            color: var(--gold);
+            animation: crestPop 0.6s ease;
+        }
+
+        @keyframes crestPop {
+            0% {
+                transform: scale(0);
+                opacity: 0;
+            }
+
+            70% {
+                transform: scale(1.15);
+            }
+
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .closing-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-weight: 500;
+            font-size: 28px;
+            color: var(--cream);
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .closing-sub {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: 15px;
+            color: var(--muted);
+            line-height: 1.9;
+            margin-bottom: 26px;
+        }
+
+        .closing-from {
+            font-size: 11px;
+            color: var(--muted);
+            letter-spacing: 3px;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+        }
+
+        .closing-name {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: 20px;
+            color: var(--gold);
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            width: 100%;
+            max-width: 400px;
+            margin-top: 20px;
+        }
+
+        .gallery-grid img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            border: 1px solid var(--gold-dim);
+            transition: transform 0.3s ease;
+        }
+
+        .gallery-grid img:hover {
+            transform: scale(1.05);
+        }
+
+        @media (min-width:650px) {
+            .puzzle-layout-wrapper {
+                flex-direction: row;
+                justify-content: center;
+                align-items: flex-start;
+                gap: 40px;
+            }
+        }
+
+        @media (max-width:768px) {
+            .page {
+                display: none;
+                padding: 48px 28px;
+                min-height: 100vh;
+                flex-direction: column;
+                /* Ini penting agar konten tidak berantakan */
+                align-items: center;
+                justify-content: center;
+                opacity: 0;
+                transition: opacity 0.6s ease;
+                position: relative;
+                z-index: 1;
+            }
+
+            .page.active {
+                display: flex;
+                /* Ini harus flex agar konten muncul */
+            }
+
+            button {
+                font-size: 14px !important;
+            }
+        }
+
+        /* PAGE GALERI - 6 FOTO KENANGAN */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            width: 100%;
+            max-width: 480px;
+            margin: 22px auto 0;
+        }
+
+        .gallery-item {
+            position: relative;
+            width: 100%;
+            padding-top: 100%;
+            overflow: hidden;
+            border: 1px solid var(--hair);
+            cursor: pointer;
+            background: var(--panel);
+        }
+
+        .gallery-item img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.4s ease;
+        }
+
+        .gallery-item:hover img {
+            transform: scale(1.06);
+        }
+
+        .gallery-lightbox {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(46, 39, 25, 0.92);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 9998;
+            padding: 24px;
+        }
+
+        .gallery-lightbox.active {
+            display: flex;
+        }
+
+        .gallery-lightbox img {
+            max-width: 100%;
+            max-height: 80vh;
+            border: 1px solid var(--gold);
+        }
+
+        .gallery-lightbox .gallery-caption {
+            position: absolute;
+            bottom: 40px;
+            left: 0;
+            width: 100%;
+            text-align: center;
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            color: var(--panel);
+            font-size: 15px;
+            padding: 0 24px;
+        }
+
+        .gallery-lightbox .gallery-close {
+            position: absolute;
+            top: 24px;
+            right: 28px;
+            color: var(--panel);
+            font-size: 26px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+
+    <audio id="mainAudio" loop></audio>
+    <div class="spark-container" id="sparkContainer"></div>
+
+    <div class="page" id="page1">
+        <div class="crest"><span class="crest-mark">♛</span></div>
+        <div class="page1-title">Your Secret Place</div>
+        <div class="page1-sub">Just for YOUUUU</div>
+        <div class="countdown-box">✦ I'ts Your Birthday 🎉 ✦</div>
+        <div class="pw-input-wrap">
+            <input class="pw-input" type="password" id="pwInput" maxlength="20" autocomplete="off" />
+            <button class="eye-btn" onclick="togglePw()">👁</button>
+        </div>
+        <div class="pw-error" id="pwError"></div>
+        <button class="btn-gold" onclick="checkPw()">Masuk</button>
+    </div>
+
+    <div class="page" id="page2">
+        <div class="eyebrow">Your Special Day</div>
+        <div class="welcome-name" style="margin-top:14px;">Happy Birthday</div>
+        <div class="welcome-italic">SITI WINDAYANI</div>
+        <div class="welcome-date">09 Juli 2006</div>
+        <div class="hairline"></div>
+        <div class="welcome-msg">Semoga setiap langkahmu ke depan<br>selalu diiringi keberuntungan dan kebahagiaan.
+        </div>
+        <button class="btn-gold" style="margin-top:22px;" onclick="showPage('page3')">Mulai</button>
+    </div>
+
+    <div class="page" id="page3">
+        <div class="section-title">Buat Permintaan &amp; Tiup Lilinnya</div>
+        <div style="margin:0 auto 6px;text-align:center;">
+            <canvas id="cakeCanvas" width="300" height="260"></canvas>
+        </div>
+        <button class="btn-gold" onclick="blowCandle()" id="blowBtn">Tiup</button>
+        <div class="blow-status" id="blowStatus">Pejamkan mata, buat permintaan...</div>
+        <div class="blow-wish" id="blowWish"></div>
+        <button class="btn-gold fade-in-btn" id="cakeNextBtn" style="display:none;margin-top:18px;"
+            onclick="showPage('pageFoto')">Lanjut</button>
+    </div>
+
+    <div class="page" id="pageFoto">
+        <div class="section-title">Puzzle Untukmu💖</div>
+        <div class="puzzle-layout-wrapper">
+            <div>
+                <div class="puzzle-box-label">Potongan Acak</div>
+                <div id="puzzleSource"></div>
+            </div>
+            <div>
+                <div class="puzzle-box-label">Papan Susun</div>
+                <div class="puzzle-container-box" id="puzzleBoard"></div>
+            </div>
+        </div>
+        <div class="puzzle-hint" id="puzzleHint">Tarik (drag) potongan di sebelah kiri dan letakkan (drop) di posisi
+            yang benar!</div>
+        <div class="puzzle-hint" id="puzzleHint">SPIRIT TO DO!!!</div>
+        <button class="btn-gold fade-in-btn" id="puzzleNextBtn" style="display:none;margin-top:28px;"
+            onclick="showPage('page5')">Lanjut</button>
+    </div>
+
+    <div class="page" id="page5">
+        <div id="envelopeScene" style="display:flex;flex-direction:column;align-items:center;gap:22px;">
+            <div
+                style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:16px;color:var(--gold);text-align:center;">
+                ada sepatah kata untukmu...</div>
+            <div id="envelope" onclick="openEnvelope()"
+                style="cursor:pointer;width:220px;height:140px;position:relative;">
+                <div
+                    style="width:220px;height:140px;background:var(--panel);border:1px solid var(--hair);position:absolute;bottom:0;">
+                </div>
+                <div id="flapClosed"
+                    style="position:absolute;top:0;left:0;width:0;height:0;border-left:110px solid transparent;border-right:110px solid transparent;border-top:70px solid var(--charcoal);transition:transform 0.7s ease;transform-origin:top center;z-index:3;">
+                </div>
+                <div
+                    style="position:absolute;bottom:0;left:0;width:0;height:0;border-bottom:140px solid var(--charcoal);border-right:110px solid transparent;z-index:1;">
+                </div>
+                <div
+                    style="position:absolute;bottom:0;right:0;width:0;height:0;border-bottom:140px solid var(--black);border-left:110px solid transparent;z-index:1;">
+                </div>
+                <div id="waxSeal"
+                    style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:34px;height:34px;background:var(--black);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--gold);z-index:4;border:1px solid var(--gold);transition:opacity 0.3s;">
+                    ♛</div>
+            </div>
+            <div style="font-size:10px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;">ketuk untuk
+                membuka</div>
+        </div>
+        <div id="letterScene" style="display:none;width:100%;max-width:480px;flex-direction:column;align-items:center;">
+            <div id="letterPaper"
+                style="background:var(--panel);border-top:1px solid var(--gold);padding:36px 32px;width:100%;opacity:0;transform:translateY(20px);transition:opacity 0.7s ease,transform 0.7s ease;">
+                <div
+                    style="font-size:11px;color:var(--gold-dim);text-align:right;margin-bottom:20px;letter-spacing:1px;">
+                    kamis 09 Juli 2026</div>
+                <div
+                    style="font-family:'Cormorant Garamond',serif;font-size:16px;color:var(--cream);margin-bottom:16px;">
+                    💖😘,</div>
+                <div class="letter-body" id="letterBody"></div>
+                <div id="letterSign"
+                    style="font-family:'Cormorant Garamond',serif;font-style:italic;color:var(--cream);font-size:15px;margin-top:24px;line-height:1.8;opacity:0;transition:opacity 1.2s ease;">
+                    Dengan pelukan hangat,<br>
+                    <span style="font-size:17px;color:var(--gold);" id="displaySignName">Aetheria💕</span>
+                </div>
+            </div>
+            <button class="btn-gold fade-in-btn" id="letterNextBtn" style="display:none;margin-top:26px;"
+                onclick="showPage('page8')">Lanjut</button>
+        </div>
+    </div>
+
+    <div class="page" id="page8">
+        <div class="section-title">Tes Ingatan Kamu😉</div>
+        <div class="quiz-container" id="quizBox">
+            <div class="quiz-progress" id="quizProgress">Pertanyaan 1 dari 3</div>
+            <div class="quiz-question" id="quizQuestion">Teks pertanyaan?</div>
+            <div class="quiz-options" id="quizOptions"></div>
+        </div>
+    </div>
+
+    <div class="page" id="page7">
+        <div class="section-title">For You</div>
+        <div style="font-size:80px;cursor:pointer;color:var(--gold);" onclick="openGift()" id="giftBox">🎁</div>
+        <div id="giftMessage" class="gift-message">Pesan Hadiah</div>
+        <button class="btn-gold fade-in-btn" id="giftNextBtn" style="display:none;margin-top:20px;"
+            onclick="showPage('pageGaleri')">Lanjut</button>
+    </div>
+    <div class="page" id="pageGaleri">
+        <div class="section-title">Kenangan Kita📸</div>
+        <div class="gallery-grid" id="galleryGrid"></div>
+        <div id="galleryLightbox" class="gallery-lightbox" onclick="closeGalleryPhoto(event)">
+            <span class="gallery-close" onclick="closeGalleryPhoto(event)">✕</span>
+            <img id="galleryLightboxImg" src="" alt="">
+            <div class="gallery-caption" id="galleryLightboxCaption"></div>
+        </div>
+        <!-- Pastikan di bagian pageGaleri yang kamu simpan, tombolnya seperti ini: -->
+        <button class="btn-gold" style="margin-top:28px;" onclick="showPage('page6')">Lanjut</button>
+    </div>
+
+    <div class="page" id="page6">
+        <div class="closing-wrap">
+            <div class="flower-burst">♛</div>
+            <div class="closing-title">Untukmu</div>
+            <div class="closing-sub" id="displayClosingMsg">Pesan Penutup</div>
+            <div class="closing-from">dengan sepenuh hati,</div>
+            <div class="closing-name" id="displayClosingName">Aetheria</div>
+            <button class="back-btn" style="margin-top:24px;" onclick="location.reload()">Lihat lagi dari awal</button>
+        </div>
+    </div>
+
+
+    <script>
+        /* ==========================================================================
+           KOTAK PENGATURAN UTAMA (EDIT DI SINI)
+           ========================================================================== */
+
+        // 1. PASSWORD HALAMAN DEPAN (Bisa langsung ketik angka/huruf bebas di dalam kutip)
+        const PASSWORD_SAYA = "09072006";
+
+        // 2. FILE FOTO UNTUK PUZZLE (Pastikan fotonya berbentuk persegi/kotak biar rapi)
+        const FILE_FOTO_PUZZLE = "winn.png";
+
+        // 3. FILE LAGU & INFORMASI PLAYER
+        const FILE_MUSIK = "musik.mp3";
+        const JUDUL_LAGU = "Garam atau Madu";
+        const NAMA_ARTIS = "Lagu waktu pertama kita ketemu";
+
+        // 5. NAMA KAMU (PENGIRIM)
+        const NAMA_PENGIRIM = "Aetheria";
+
+        // 6. ISI SURAT UNTUK WINDA
+        const letterText = `Selamat ulang tahun untuk orang yang paling berarti di hidupku. 🤍
+
+Terima kasih karena sudah hadir dan membuat banyak hari terasa lebih indah. Semoga di usia yang baru ini kamu selalu diberi kesehatan, kebahagiaan, rezeki yang melimpah, dan semua doa yang kamu simpan diam-diam bisa terwujud satu per satu.
+
+Aku berharap senyummu tidak pernah hilang, langkahmu selalu dimudahkan, dan apa pun yang sedang kamu perjuangkan berakhir dengan hasil terbaik. Tetaplah menjadi dirimu yang baik, kuat, dan penuh kasih.
+
+Semoga tahun ini membawa lebih banyak cerita bahagia daripada air mata, lebih banyak tawa daripada kecewa, dan lebih banyak cinta daripada rasa takut.
+
+Selamat bertambah usia, sayang. Terima kasih sudah menjadi bagian terindah dalam hidupku. Aku akan selalu mendoakan yang terbaik untukmu, hari ini, besok, dan seterusnya. Selamat ulang tahun. ❤️🎂`;
+
+
+        // 7. KUIS KENANGAN (Pilihan A = 0, Pilihan B = 1, Pilihan C = 2)
+        // Silakan edit soal, pilihan, dan jawaban benar (correct) di bawah ini.
+        // Tambah/kurangi baris { ... } untuk menambah/mengurangi jumlah soal.
+        const quizData = [
+            { q: "Lagu apa yang pertamakali kita dengarkan?", options: ["Garam atau Madu", "sing of", "the star"], correct: 0 },
+            { q: "apa yang pertama kali aku beri?", options: ["Gelang", "ice cream", "jam tangan"], correct: 1 },
+            { q: "Apa panggilan kesayangan kita?", options: ["yang", "sayang", "seng"], correct: 2 },
+            { q: "ciuman pertama dari aku", options: ["pipi", "bibir", "dahi"], correct: 0 },
+            { q: "hari kita?", options: ["senin", "jum'at", "ahad"], correct: 2 }
+        ];
+        const GALERI_FOTO = [
+            { src: "foto1.jpg", caption: "" },
+            { src: "foto2.jpg", caption: "" },
+            { src: "foto3.jpg", caption: "" },
+            { src: "foto4.jpg", caption: "" },
+            { src: "foto5.jpg", caption: "" },
+            { src: "foto6.jpg", caption: "" }
+        ];
+
+        // 8. HADIAH MISTERI & PESAN PENUTUP
+        const PESAN_HADIAH_KOTAK = "Kado dariku tak berbentuk, tak bisa disentuh — hanya janji yang kusimpan di dada: selalu ada untukmu, di setiap musim hatimu. Selamat ulang tahun, sayang.";
+        const PESAN_HALAMAN_AKHIR = "Ini hadiah kecil dari aku —<br>semoga tahun ini membawa banyak kebahagiaan.";
+
+
+        /* ==========================================================================
+           LOGIKA SISTEM UTAMA (JANGAN DIUBAH AGAR KODE TIDAK ERROR)
+           ========================================================================== */
+        let pwVisible = false;
+        let quizUnlocked = false;
+
+        function togglePw() {
+            pwVisible = !pwVisible;
+            document.getElementById('pwInput').type = pwVisible ? 'text' : 'password';
+        }
+
+        function checkPw() {
+            const val = document.getElementById('pwInput').value;
+            // Perbaikan deteksi password langsung tanpa enkripsi membingungkan
+            if (val === PASSWORD_SAYA) {
+                document.getElementById('pwError').textContent = '';
+                showPage('page2');
+            } else {
+                document.getElementById('pwError').textContent = 'Coba lagi ya...';
+                const inp = document.getElementById('pwInput');
+                inp.style.borderColor = '#B87A6E';
+                setTimeout(() => inp.style.borderColor = '#8A7043', 1000);
+            }
+        }
+        document.getElementById('pwInput').addEventListener('keydown', e => { if (e.key === 'Enter') checkPw(); });
+
+        let puzzleInitialized = false;
+        function initDragPuzzle() {
+            if (puzzleInitialized) return;
+            puzzleInitialized = true;
+
+            const sourceBox = document.getElementById('puzzleSource');
+            const boardBox = document.getElementById('puzzleBoard');
+            sourceBox.innerHTML = '';
+            boardBox.innerHTML = '';
+
+            for (let i = 0; i < 9; i++) {
+                const slot = document.createElement('div');
+                slot.className = 'puzzle-slot';
+                slot.dataset.correctIndex = i;
+                slot.addEventListener('dragover', e => e.preventDefault());
+                slot.addEventListener('drop', handleDropOnSlot);
+                boardBox.appendChild(slot);
+            }
+
+            let pieces = [];
+            for (let i = 0; i < 9; i++) {
+                const piece = document.createElement('div');
+                piece.className = 'puzzle-piece';
+                piece.draggable = true;
+                piece.id = `piece-${i}`;
+                piece.dataset.index = i;
+                // PENTING: Pengaturan koordinat background
+                const row = Math.floor(i / 3);
+                const col = i % 3;
+                piece.style.backgroundPosition = `-${col * 93}px -${row * 93}px`;
+
+                piece.addEventListener('dragstart', e => e.dataTransfer.setData('text/plain', piece.id));
+                pieces.push(piece);
+            }
+
+            pieces.sort(() => Math.random() - 0.5);
+            pieces.forEach(p => sourceBox.appendChild(p));
+        }
+
+        let currentQuizIndex = 0; // Pastikan variabel ini ada di bagian atas script
+
+        function loadQuiz() {
+            const currentData = quizData[currentQuizIndex];
+            // 2. Update tampilan judul dan progress
+            document.getElementById('quizProgress').textContent = `Pertanyaan ${currentQuizIndex + 1} dari ${quizData.length}`;
+            document.getElementById('quizQuestion').textContent = currentData.q;
+
+            const optionsContainer = document.getElementById('quizOptions');
+            optionsContainer.innerHTML = '';
+
+            // 3. Membuat tombol pilihan jawaban secara dinamis
+            currentData.options.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'quiz-opt-btn';
+                btn.textContent = opt;
+                btn.onclick = () => handleQuizAnswer(index);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function handleDropOnSlot(e) {
+            e.preventDefault();
+            const pieceId = e.dataTransfer.getData('text/plain');
+            const piece = document.getElementById(pieceId);
+            let target = e.currentTarget;
+
+            // Jika drop di Papan Susun
+            if (target.classList.contains('puzzle-slot') && target.children.length === 0) {
+                target.appendChild(piece);
+            }
+            // Jika drop di Kotak Acak (puzzleSource)
+            else if (target.id === 'puzzleSource') {
+                target.appendChild(piece);
+            }
+
+            checkPuzzleWin();
+        }
+        // Tambahkan ini di bawah fungsi handleDropOnSlot agar potongan bisa ditarik balik
+        document.getElementById('puzzleSource').addEventListener('dragover', e => e.preventDefault());
+        document.getElementById('puzzleSource').addEventListener('drop', e => {
+            e.preventDefault();
+            const pieceId = e.dataTransfer.getData('text/plain');
+            const piece = document.getElementById(pieceId);
+            document.getElementById('puzzleSource').appendChild(piece);
+            // Sembunyikan tombol lanjut jika ada potongan yang diambil balik
+            document.getElementById('puzzleNextBtn').style.display = 'none';
+        });
+
+        function checkPuzzleWin() {
+            const slots = document.querySelectorAll('.puzzle-slot');
+            let isWin = true;
+
+            slots.forEach((slot, i) => {
+                if (!slot.firstElementChild || slot.firstElementChild.id !== `piece-${i}`) {
+                    isWin = false;
+                }
+            });
+
+            if (isWin) {
+                // Tampilkan tombol lanjut
+                const nextBtn = document.getElementById('puzzleNextBtn');
+                if (nextBtn) nextBtn.style.display = 'block';
+
+                // Hapus garis pemisah agar menyatu
+                document.querySelectorAll('.puzzle-slot').forEach(s => s.style.border = "none");
+            }
+        }
+
+        function handleQuizAnswer(selectedIdx) {
+            const currentData = quizData[currentQuizIndex];
+            const quizBox = document.getElementById('quizBox');
+            if (selectedIdx === currentData.correct) {
+                currentQuizIndex++;
+                if (currentQuizIndex < quizData.length) {
+                    quizBox.style.opacity = '0';
+                    setTimeout(() => { loadQuiz(); quizBox.style.opacity = '1'; }, 200);
+                } else {
+                    quizUnlocked = true;
+                    quizBox.innerHTML = `<div class="quiz-question" style="margin:0 0 20px;color:var(--gold);">Selamat! Kamu menjawab semuanya dengan benar.</div><button class="btn-gold" onclick="showPage('page7')">Lanjut ke Hadiah</button>`;
+                }
+            } else {
+                quizBox.classList.add('shake-element');
+                setTimeout(() => quizBox.classList.remove('shake-element'), 400);
+            }
+        }
+
+        const audio = document.getElementById('mainAudio');
+
+        function showPage(id) {
+            const current = document.querySelector('.page.active');
+            if (current && current.id !== id) {
+                current.classList.remove('visible');
+                setTimeout(() => {
+                    current.classList.remove('active');
+                    const next = document.getElementById(id);
+                    next.classList.add('active');
+                    setTimeout(() => {
+                        next.classList.add('visible');
+                        if (id === 'page3') { drawCake(true); audio.play().catch(() => { }); }
+                        if (id === 'pageFoto') initDragPuzzle();
+                        if (id === 'page8') loadQuiz();
+                        if (id === 'pageGaleri') loadGallery();
+                    }, 30);
+                }, 400);
+            } else if (!current) {
+                const next = document.getElementById(id);
+                next.classList.add('active');
+                setTimeout(() => next.classList.add('visible'), 30);
+            }
+        }
+
+        window.addEventListener('load', () => {
+            audio.src = FILE_MUSIK;
+            document.getElementById('displaySignName').innerText = NAMA_PENGIRIM;
+            document.getElementById('displayClosingName').innerText = NAMA_PENGIRIM;
+            document.getElementById('giftMessage').innerText = PESAN_HADIAH_KOTAK;
+            document.getElementById('displayClosingMsg').innerHTML = PESAN_HALAMAN_AKHIR;
+
+            showPage('page1');
+            spawnSparks();
+        });
+
+        function spawnSparks() {
+            const container = document.getElementById('sparkContainer');
+            for (let i = 0; i < 22; i++) {
+                const p = document.createElement('div');
+                p.className = 'spark'; p.textContent = '✦';
+                p.style.cssText = `left:${Math.random() * 100}%;font-size:${8 + Math.random() * 8}px;animation-duration:${8 + Math.random() * 10}s;animation-delay:${Math.random() * 14}s;`;
+                container.appendChild(p);
+            }
+        }
+
+        /* KUE ULANG TAHUN */
+        let candleOn = true, blowCount = 0;
+        function drawCake(reset) {
+            if (reset) {
+                candleOn = true; blowCount = 0;
+                document.getElementById('blowStatus').textContent = 'Pejamkan mata, buat permintaan...';
+                document.getElementById('blowWish').textContent = '';
+                const btn = document.getElementById('blowBtn'); btn.disabled = false; btn.textContent = 'Tiup';
+                document.getElementById('cakeNextBtn').style.display = 'none';
+            }
+            const c = document.getElementById('cakeCanvas'), ctx = c.getContext('2d');
+            ctx.clearRect(0, 0, 300, 260);
+            ctx.fillStyle = '#F7EFDD'; ctx.fillRect(0, 0, 300, 260);
+            const cx = 150;
+            ctx.fillStyle = '#EAD9AE'; ctx.beginPath(); ctx.ellipse(cx, 190, 110, 16, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#FFFBF2'; ctx.fillRect(60, 125, 180, 50);
+            ctx.beginPath(); ctx.ellipse(cx, 175, 90, 15, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#F2E2BA'; ctx.beginPath(); ctx.ellipse(cx, 125, 90, 15, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#B3924B'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(cx, 125, 90, 15, 0, 0, Math.PI * 2); ctx.stroke();
+            ctx.fillStyle = '#E3D2A7'; ctx.fillRect(84, 80, 132, 38);
+            ctx.beginPath(); ctx.ellipse(cx, 80, 66, 11, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#B3924B'; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(cx, 80, 66, 11, 0, 0, Math.PI * 2); ctx.stroke();
+
+            let seed = 7;
+            function random() { let x = Math.sin(seed++) * 10000; return x - Math.floor(x); }
+            for (let i = 0; i < 30; i++) {
+                ctx.fillStyle = random() > 0.5 ? '#B3924B' : '#8A7043';
+                let sx = 88 + random() * 124, sy = 84 + random() * 28;
+                ctx.beginPath(); ctx.arc(sx, sy, 1.4, 0, Math.PI * 2); ctx.fill();
+            }
+            ctx.fillStyle = '#614E29'; ctx.font = 'italic 14px Cormorant Garamond,serif'; ctx.textAlign = 'center';
+            ctx.fillText('Happy Birthday', cx, 108);
+            const px = cx; ctx.fillStyle = '#B3924B'; ctx.fillRect(px - 2, 38, 4, 24);
+
+            if (candleOn) {
+                let grad = ctx.createRadialGradient(px, 28, 2, px, 28, 12);
+                grad.addColorStop(0, '#FFF6DE'); grad.addColorStop(0.3, '#EAD9AE'); grad.addColorStop(1, 'rgba(179,146,75,0)');
+                ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(px, 28, 12, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#B3924B'; ctx.beginPath(); ctx.moveTo(px, 19);
+                ctx.quadraticCurveTo(px - 3, 28, px, 34); ctx.quadraticCurveTo(px + 3, 28, px, 19); ctx.fill();
+            } else {
+                ctx.fillStyle = '#7A6E58'; ctx.fillRect(px - 1, 33, 2, 6);
+            }
+            ctx.fillStyle = '#2E2719'; ctx.font = '600 12px Montserrat,sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText('SELAMAT ULANG TAHUN', cx, 222);
+            ctx.fillStyle = '#B3924B'; ctx.font = 'italic 13px Cormorant Garamond,serif'; ctx.fillText('Winda', cx, 240);
+        }
+
+        function blowCandle() {
+            blowCount++;
+            const status = document.getElementById('blowStatus'); const wish = document.getElementById('blowWish');
+            if (blowCount < 3) {
+                status.textContent = ['Tiup lebih keras...', 'Hampir! Sekali lagi...'][blowCount - 1];
+            } else {
+                candleOn = false; drawCake(false);
+                document.getElementById('blowBtn').disabled = true; document.getElementById('blowBtn').textContent = 'Lilin Padam';
+                status.textContent = 'Semoga permintaanmu terkabul';
+                wish.textContent = 'Apapun yang kamu minta hari ini, semoga semesta mendengarnya.';
+                launchGoldSparkles();
+                setTimeout(() => { document.getElementById('cakeNextBtn').style.display = 'inline-block'; }, 1300);
+            }
+        }
+
+        let envelopeOpened = false;
+        function openEnvelope() {
+            if (envelopeOpened) return; envelopeOpened = true;
+            document.getElementById('waxSeal').style.opacity = '0';
+            setTimeout(() => { document.getElementById('flapClosed').style.transform = 'rotateX(180deg)'; }, 200);
+            setTimeout(() => {
+                document.getElementById('envelopeScene').style.display = 'none';
+                document.getElementById('letterScene').style.display = 'flex';
+                const lp = document.getElementById('letterPaper');
+                setTimeout(() => { lp.style.opacity = '1'; lp.style.transform = 'translateY(0)'; typeLetter(); }, 100);
+            }, 950);
+        }
+
+        let letterTyped = false;
+        function typeLetter() {
+            if (letterTyped) return; letterTyped = true;
+            const el = document.getElementById('letterBody'); el.innerHTML = '';
+            let iChar = 0; const chars = letterText.split('');
+            const t = setInterval(() => {
+                if (iChar >= chars.length) {
+                    clearInterval(t);
+                    setTimeout(() => { document.getElementById('letterSign').style.opacity = '1'; document.getElementById('letterNextBtn').style.display = 'inline-block'; }, 400);
+                    return;
+                }
+                const ch = chars[iChar];
+                if (ch === '\n') el.innerHTML += '<br>';
+                else el.innerHTML += ch === '<' ? '&lt;' : ch === '>' ? '&gt;' : ch === '&' ? '&amp;' : ch;
+                iChar++;
+            }, 16);
+        }
+
+        function openGift() {
+            const box = document.getElementById('giftBox'); const msg = document.getElementById('giftMessage');
+            box.style.animation = 'shake .12s 10'; setTimeout(() => { box.textContent = '✧'; }, 700);
+            setTimeout(() => { msg.style.display = 'block'; setTimeout(() => { document.getElementById('giftNextBtn').style.display = 'inline-block'; }, 600); }, 800);
+        }
+
+        function launchGoldSparkles() {
+            const canvas = document.createElement('canvas');
+            canvas.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:9999';
+            document.body.appendChild(canvas); canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+            const ctx = canvas.getContext('2d'); let particles = [];
+            const cRect = document.getElementById('cakeCanvas').getBoundingClientRect();
+            const originX = cRect.left + cRect.width / 2, originY = cRect.top + 30;
+            for (let i = 0; i < 90; i++) { particles.push({ x: originX, y: originY, dx: (Math.random() - 0.5) * 7, dy: (Math.random() - 0.5) * 7 - 2, size: Math.random() * 2.5 + 1, life: 90 }); }
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                particles.forEach(p => { p.x += p.dx; p.y += p.dy; p.dy += 0.05; p.life--; ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fillStyle = `rgba(179,146,75,${Math.max(0, p.life / 90)})`; ctx.fill(); });
+                particles = particles.filter(p => p.life > 0); if (particles.length > 0) requestAnimationFrame(animate); else canvas.remove();
+            }
+            animate();
+        }
+        let galleryLoaded = false;
+        function loadGallery() {
+            if (galleryLoaded) return;
+            galleryLoaded = true;
+            const grid = document.getElementById('galleryGrid');
+            GALERI_FOTO.forEach((foto, i) => {
+                const item = document.createElement('div');
+                item.className = 'gallery-item';
+                item.onclick = () => openGalleryPhoto(foto.src, foto.caption);
+                const img = document.createElement('img');
+                img.src = foto.src;
+                img.alt = foto.caption || ('Foto kenangan ' + (i + 1));
+                item.appendChild(img);
+                grid.appendChild(item);
+            });
+        }
+        function openGalleryPhoto(src, caption) {
+            document.getElementById('galleryLightboxImg').src = src;
+            document.getElementById('galleryLightboxCaption').textContent = caption || '';
+            document.getElementById('galleryLightbox').classList.add('active');
+        }
+        function closeGalleryPhoto(e) {
+            if (e) e.stopPropagation();
+            document.getElementById('galleryLightbox').classList.remove('active');
+        }
+
+        document.addEventListener('click', (e) => {
+            if (e.target.className === 'puzzle-piece') return;
+            const ring = document.createElement('div');
+            ring.className = 'click-ring'; ring.style.left = e.clientX + 'px'; ring.style.top = e.clientY + 'px';
+            document.body.appendChild(ring); setTimeout(() => ring.remove(), 700);
+        });
+    </script>
+</body>
+
+</html>
